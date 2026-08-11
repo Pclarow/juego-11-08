@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonidos de los Animales - Caricaturas Locas</title>
+  <style>
+    :root {
+      --bg-color: #1a1a2e;
+      --card-bg: #16213e;
+      --accent: #e94560;
+      --text: #ffffff;
+      --secondary: #0f3460;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+      color: #ffcc00;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: #aaa;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    /* Navegación entre pestañas */
+    .nav-tabs {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .tab-btn {
+      background-color: var(--secondary);
+      color: var(--text);
+      border: none;
+      padding: 10px 25px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      font-weight: bold;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .section-content {
+      display: none;
+      width: 100%;
+      max-width: 950px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .section-content.active {
+      display: flex;
+    }
+
+    /* Grilla de Animales */
+    .grid-animales {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      width: 100%;
+    }
+
+    @media (max-width: 768px) {
+      .grid-animales {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 2px solid #2a3b6c;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px) scale(1.03);
+      border-color: #ffcc00;
+      box-shadow: 0 5px 20px rgba(255, 204, 0, 0.4);
+    }
+
+    /* Contenedor SVG personalizado para las caricaturas */
+    .animal-svg-container {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .animal-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffccff;
+    }
+
+    /* Estilos específicos del Modo Juego */
+    .game-panel {
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      padding: 20px;
+      width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+      margin-bottom: 25px;
+      border: 2px solid #0f3460;
+    }
+
+    .game-stats {
+      display: flex;
+      justify-content: space-around;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .timer-bar-container {
+      width: 100%;
+      background-color: #0f3460;
+      height: 15px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .btn-jugar {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .btn-jugar:hover {
+      background-color: #45a049;
+      box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+    }
+
+    .feedback-msg {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 15px;
+      min-height: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎵 Sonidos de los Animales - Caricaturas 🐾</h1>
+  <div class="subtitle">Explora los audios en `.wav` con diseños ultra divertidos</div>
+
+  <!-- Botones de Navegación -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="cambiarSeccion(1)">1) Modo Prueba (Explorar)</button>
+    <button class="tab-btn" onclick="cambiarSeccion(2)">2) Modo Juego (Adivinar)</button>
+  </div>
+
+  <!-- ================= PARTE 1: MODO PRUEBA ================= -->
+  <div id="seccion-1" class="section-content active">
+    <div class="grid-animales" id="grid-prueba"></div>
+  </div>
+
+  <!-- ================= PARTE 2: MODO JUEGO ================= -->
+  <div id="seccion-2" class="section-content">
+    <div class="game-panel">
+      <div class="game-stats">
+        <div>Puntaje: <span id="txt-puntaje">0</span></div>
+        <div>Tiempo restante: <span id="txt-tiempo">10.0</span>s</div>
+      </div>
+      <button class="btn-jugar" id="btn-comenzar-juego" onclick="iniciarJuego()">¡Comenzar Juego!</button>
+      <div class="feedback-msg" id="txt-feedback">Haz clic en comenzar para escuchar el reto</div>
+      <div class="timer-bar-container">
+        <div class="timer-bar" id="barra-tiempo" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <div class="grid-animales" id="grid-juego"></div>
+  </div>
+
+  <script>
+    // Lista de los 8 animales con gráficos SVG personalizados y caricaturescos, usando archivos .wav locales
+    const animales = [
+      {
+        id: 0,
+        nombre: "Perro Loco",
+        archivo: "sonidos/perro.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="42" fill="#e0a96d" stroke="#fff" stroke-width="3"/>
+                <!-- Orejas caídas y locas -->
+                <ellipse cx="22" cy="40" rx="12" ry="22" fill="#8c5830" transform="rotate(-15 22 40)"/>
+                <ellipse cx="78" cy="40" rx="12" ry="22" fill="#8c5830" transform="rotate(15 78 40)"/>
+                <!-- Hocico -->
+                <ellipse cx="50" cy="62" rx="18" ry="14" fill="#f4d1ae"/>
+                <ellipse cx="50" cy="56" rx="8" ry="6" fill="#333"/>
+                <!-- Ojos bizcos chistosos -->
+                <circle cx="38" cy="42" r="8" fill="#fff"/><circle cx="40" cy="42" r="3" fill="#000"/>
+                <circle cx="62" cy="42" r="8" fill="#fff"/><circle cx="60" cy="42" r="3" fill="#000"/>
+                <!-- Lengua afuera -->
+                <path d="M 45 68 Q 50 85 55 68 Z" fill="#ff4d4d"/>
+              </svg>`
+      },
+      {
+        id: 1,
+        nombre: "Gato Hipnotizado",
+        archivo: "sonidos/gato.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="55" r="40" fill="#ffb366" stroke="#fff" stroke-width="3"/>
+                <!-- Orejas picudas -->
+                <polygon points="20,35 15,10 40,25" fill="#e68a00"/>
+                <polygon points="80,35 85,10 60,25" fill="#e68a00"/>
+                <!-- Ojos espirales locos -->
+                <circle cx="36" cy="48" r="9" fill="#ffff66"/>
+                <path d="M 36 43 Q 40 48 36 53 Q 32 48 36 43" stroke="#000" fill="none" stroke-width="2"/>
+                <circle cx="64" cy="48" r="9" fill="#ffff66"/>
+                <path d="M 64 43 Q 68 48 64 53 Q 60 48 64 43" stroke="#000" fill="none" stroke-width="2"/>
+                <!-- Nariz y bigotes -->
+                <polygon points="50,60 46,55 54,55" fill="#ff66b2"/>
+                <line x1="46" y1="62" x2="20" y2="60" stroke="#fff" stroke-width="2"/>
+                <line x1="46" y1="66" x2="20" y2="68" stroke="#fff" stroke-width="2"/>
+                <line x1="54" y1="62" x2="80" y2="60" stroke="#fff" stroke-width="2"/>
+                <line x1="54" y1="66" x2="80" y2="68" stroke="#fff" stroke-width="2"/>
+                <!-- Boca chistosa de sorpresa -->
+                <ellipse cx="50" cy="72" rx="5" ry="7" fill="#333"/>
+              </svg>`
+      },
+      {
+        id: 2,
+        nombre: "Vaca Loca",
+        archivo: "sonidos/vaca.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="52" r="42" fill="#fff" stroke="#333" stroke-width="3"/>
+                <!-- Mancha negra graciosa -->
+                <path d="M 30 20 Q 50 10 60 35 Q 70 30 75 45 Q 50 50 30 20 Z" fill="#333"/>
+                <!-- Cuernos -->
+                <path d="M 25 25 Q 15 10 30 15 Z" fill="#e6e6e6" stroke="#333" stroke-width="2"/>
+                <path d="M 75 25 Q 85 10 70 15 Z" fill="#e6e6e6" stroke="#333" stroke-width="2"/>
+                <!-- Hocico grande rosado -->
+                <ellipse cx="50" cy="65" rx="24" ry="16" fill="#ffb3d9" stroke="#333" stroke-width="2"/>
+                <circle cx="42" cy="65" r="3" fill="#99004d"/>
+                <circle cx="58" cy="65" r="3" fill="#99004d"/>
+                <!-- Ojos desorbitados -->
+                <circle cx="38" cy="40" r="7" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="36" cy="40" r="2" fill="#000"/>
+                <circle cx="62" cy="40" r="7" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="64" cy="40" r="2" fill="#000"/>
+              </svg>`
+      },
+      {
+        id: 3,
+        nombre: "Pato Mareado",
+        archivo: "sonidos/pato.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="55" r="38" fill="#ffdb4d" stroke="#333" stroke-width="3"/>
+                <!-- Pico gigante naranja -->
+                <path d="M 40 58 Q 70 50 90 60 Q 70 75 40 68 Z" fill="#ff6600" stroke="#333" stroke-width="2"/>
+                <!-- Ojos con lentes o mareados -->
+                <circle cx="45" cy="42" r="8" fill="#fff" stroke="#333" stroke-width="2"/><line x1="40" y1="37" x2="50" y2="47" stroke="#000" stroke-width="2"/><line x1="40" y1="47" x2="50" y2="37" stroke="#000" stroke-width="2"/>
+                <!-- Moñito gracioso -->
+                <polygon points="50,17 40,5 60,5" fill="#ff3366"/>
+              </svg>`
+      },
+      {
+        id: 4,
+        nombre: "Oveja Nube",
+        archivo: "sonidos/oveja.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <!-- Lana rizada de nubes -->
+                <circle cx="50" cy="50" r="36" fill="#e6e6e6" stroke="#333" stroke-width="3"/>
+                <circle cx="30" cy="35" r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+                <circle cx="70" cy="35" r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+                <circle cx="25" cy="60" r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+                <circle cx="75" cy="60" r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+                <!-- Cara negra central -->
+                <ellipse cx="50" cy="52" rx="16" ry="18" fill="#333"/>
+                <!-- Ojos tiernos y tontos -->
+                <circle cx="44" cy="48" r="3" fill="#fff"/>
+                <circle cx="56" cy="48" r="3" fill="#fff"/>
+                <ellipse cx="50" cy="58" rx="4" ry="3" fill="#ff99bb"/>
+              </svg>`
+      },
+      {
+        id: 5,
+        nombre: "León Melenudo",
+        archivo: "sonidos/leon.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <!-- Melena gigante espñolada -->
+                <path d="M 50 10 Q 75 5 85 25 Q 100 40 85 65 Q 95 85 70 90 Q 50 100 30 90 Q 5 85 15 65 Q 0 40 15 25 Q 25 5 50 10 Z" fill="#ff8533" stroke="#b33600" stroke-width="3"/>
+                <!-- Cara -->
+                <circle cx="50" cy="55" r="28" fill="#ffcc66" stroke="#b33600" stroke-width="2"/>
+                <!-- Hocico -->
+                <ellipse cx="50" cy="64" rx="12" ry="9" fill="#fffae6"/>
+                <polygon points="50,57 46,62 54,62" fill="#b33600"/>
+                <path d="M 50 62 Q 50 72 45 74 M 50 62 Q 50 72 55 74" stroke="#b33600" fill="none" stroke-width="2"/>
+                <!-- Ojos chistosos -->
+                <circle cx="38" cy="45" r="5" fill="#333"/>
+                <circle cx="62" cy="45" r="5" fill="#333"/>
+              </svg>`
+      },
+      {
+        id: 6,
+        nombre: "Pollo Despeinado",
+        archivo: "sonidos/pollo.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="58" r="32" fill="#ffeb3b" stroke="#333" stroke-width="3"/>
+                <!-- Cresta loca -->
+                <path d="M 45 26 L 40 10 L 50 22 L 60 10 L 55 26 Z" fill="#ff3300" stroke="#333" stroke-width="2"/>
+                <!-- Pico -->
+                <polygon points="50,55 68,60 50,68" fill="#ff9900" stroke="#333" stroke-width="2"/>
+                <!-- Barbilla -->
+                <path d="M 50 68 Q 45 78 50 82 Q 55 78 50 68 Z" fill="#ff3300"/>
+                <!-- Ojos grandes locos -->
+                <circle cx="40" cy="50" r="7" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="42" cy="50" r="2" fill="#000"/>
+                <circle cx="60" cy="50" r="7" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="58" cy="50" r="2" fill="#000"/>
+              </svg>`
+      },
+      {
+        id: 7,
+        nombre: "Cerdo Rosado y Feliz",
+        archivo: "sonidos/cerdo.wav",
+        svg: `<svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="52" r="38" fill="#ff99bb" stroke="#cc0066" stroke-width="3"/>
+                <!-- Orejas triangulares caídas -->
+                <polygon points="25,35 10,15 35,30" fill="#ff6699" stroke="#cc0066" stroke-width="2"/>
+                <polygon points="75,35 90,15 65,30" fill="#ff6699" stroke="#cc0066" stroke-width="2"/>
+                <!-- Hocico gigante ovalado -->
+                <ellipse cx="50" cy="58" rx="18" ry="12" fill="#ff6699" stroke="#cc0066" stroke-width="2"/>
+                <ellipse cx="44" cy="58" rx="3" ry="4" fill="#990033"/>
+                <ellipse cx="56" cy="58" rx="3" ry="4" fill="#990033"/>
+                <!-- Ojos cerrados felices tipo ^ ^ -->
+                <path d="M 32 40 Q 38 32 44 40" stroke="#cc0066" fill="none" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 56 40 Q 62 32 68 40" stroke="#cc0066" fill="none" stroke-width="3" stroke-linecap="round"/>
+              </svg>`
+      }
+    ];
+
+    // Precargar los audios locales en .wav
+    const audiosMap = {};
+    animales.forEach(animal => {
+      let audioObj = new Audio(animal.archivo);
+      audioObj.preload = "auto";
+      audiosMap[animal.id] = audioObj;
+    });
+
+    function reproducirSonidoLocal(animalId) {
+      let audio = audiosMap[animalId];
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(error => {
+          console.error("Error al reproducir el archivo de audio. Verifica que exista en la carpeta:", error);
+        });
+      }
+    }
+
+    // Feedback sonoro del juego (Acierto / Error)
+    let audioCtx = null;
+    function reproducirFeedback(acierto) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const ahora = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (acierto) {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, ahora);
+        osc.frequency.exponentialRampToValueAtTime(800, ahora + 0.3);
+        gain.gain.setValueAtTime(0.3, ahora);
+        gain.gain.exponentialRampToValueAtTime(0.01, ahora + 0.35);
+        osc.start(ahora);
+        osc.stop(ahora + 0.35);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, ahora);
+        osc.frequency.exponentialRampToValueAtTime(100, ahora + 0.4);
+        gain.gain.setValueAtTime(0.3, ahora);
+        gain.gain.exponentialRampToValueAtTime(0.01, ahora + 0.45);
+        osc.start(ahora);
+        osc.stop(ahora + 0.45);
+      }
+    }
+
+    // --- NAVEGACIÓN Y VISTAS ---
+    function cambiarSeccion(num) {
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === num);
+      });
+      document.querySelectorAll('.section-content').forEach((sec, idx) => {
+        sec.classList.toggle('active', idx + 1 === num);
+      });
+      if (num === 2) {
+        pararJuego();
+      }
+    }
+
+    function construirModoPrueba() {
+      const grid = document.getElementById('grid-prueba');
+      grid.innerHTML = "";
+      animales.forEach(animal => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="animal-svg-container">${animal.svg}</div>
+          <div class="animal-name">${animal.nombre}</div>
+        `;
+        card.onclick = () => reproducirSonidoLocal(animal.id);
+        grid.appendChild(card);
+      });
+    }
+
+    // --- MODO JUEGO ---
+    let puntaje = 0;
+    let animalObjetivo = null;
+    let juegoActivo = false;
+    let tiempoRestante = 10.0;
+    let intervaloTimer = null;
+
+    function construirModoJuego() {
+      const grid = document.getElementById('grid-juego');
+      grid.innerHTML = "";
+      animales.forEach(animal => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="animal-svg-container">${animal.svg}</div>
+          <div class="animal-name">${animal.nombre}</div>
+        `;
+        card.onclick = () => verificarRespuesta(animal);
+        grid.appendChild(card);
+      });
+    }
+
+    function iniciarJuego() {
+      puntaje = 0;
+      document.getElementById('txt-puntaje').textContent = puntaje;
+      document.getElementById('btn-comenzar-juego').style.display = 'none';
+      juegoActivo = true;
+      siguienteReto();
+    }
+
+    function siguienteReto() {
+      if (!juegoActivo) return;
+
+      const randomIndex = Math.floor(Math.random() * animales.length);
+      animalObjetivo = animales[randomIndex];
+
+      reproducirSonidoLocal(animalObjetivo.id);
+      document.getElementById('txt-feedback').textContent = "🔊 ¡Escucha el sonido y encuentra al animal!";
+      document.getElementById('txt-feedback').style.color = "#ffcc00";
+
+      tiempoRestante = 10.0;
+      if (intervaloTimer) clearInterval(intervaloTimer);
+
+      intervaloTimer = setInterval(() => {
+        tiempoRestante -= 0.1;
+        if (tiempoRestante <= 0) {
+          tiempoRestante = 0;
+          perderJuego("¡Tiempo agotado! ⏳");
+        }
+        actualizarUIJuego();
+      }, 100);
+    }
+
+    function actualizarUIJuego() {
+      document.getElementById('txt-tiempo').textContent = tiempoRestante.toFixed(1);
+      let porcentaje = (tiempoRestante / 10.0) * 100;
+      document.getElementById('barra-tiempo').style.width = porcentaje + "%";
+    }
+
+    function verificarRespuesta(animalSeleccionado) {
+      if (!juegoActivo) return;
+
+      if (animalSeleccionado.id === animalObjetivo.id) {
+        reproducirFeedback(true);
+        puntaje++;
+        document.getElementById('txt-puntaje').textContent = puntaje;
+        document.getElementById('txt-feedback').textContent = `🎉 ¡Correcto! Era el ${animalObjetivo.nombre}`;
+        document.getElementById('txt-feedback').style.color = "#4CAF50";
+        
+        clearInterval(intervaloTimer);
+        setTimeout(() => {
+          if (juegoActivo) siguienteReto();
+        }, 1000);
+      } else {
+        reproducirFeedback(false);
+        perderJuego(`❌ ¡Incorrecto! Era el ${animalObjetivo.nombre}`);
+      }
+    }
+
+    function perderJuego(mensaje) {
+      juegoActivo = false;
+      if (intervaloTimer) clearInterval(intervaloTimer);
+      document.getElementById('txt-feedback').textContent = mensaje + ` Puntaje final: ${puntaje}`;
+      document.getElementById('txt-feedback').style.color = "#e94560";
+      document.getElementById('btn-comenzar-juego').style.display = 'inline-block';
+      document.getElementById('btn-comenzar-juego').textContent = 'Jugar Nuevamente';
+    }
+
+    function pararJuego() {
+      juegoActivo = false;
+      if (intervaloTimer) clearInterval(intervaloTimer);
+      document.getElementById('btn-comenzar-juego').style.display = 'inline-block';
+      document.getElementById('btn-comenzar-juego').textContent = '¡Comenzar Juego!';
+      document.getElementById('txt-feedback').textContent = 'Haz clic en comenzar para escuchar el reto';
+      document.getElementById('txt-feedback').style.color = "#ffffff";
+      document.getElementById('txt-tiempo').textContent = '10.0';
+      document.getElementById('barra-tiempo').style.width = '100%';
+    }
+
+    construirModoPrueba();
+    construirModoJuego();
+  </script>
+</body>
+</html>
